@@ -1,0 +1,10 @@
+2026-05-04 18:53:20 | INFO     | vector_embedding_service.__init__:46 | DashScope Embeddings 初始化完成 - 模型: text-embedding-v4, 维度: 1024, API Key: sk-12cec...5e0e
+2026-05-04 18:53:20 | INFO     | milvus_client.connect:77 | 正在连接到 Milvus: localhost:19530
+2026-05-04 18:53:30 | ERROR    | milvus_client.connect:131 | Milvus 操作失败: <MilvusException: (code=2, message=Fail connecting to server on localhost:19530, illegal connection params or server unavailable)>
+2026-05-04 18:53:30 | INFO     | milvus_client.close:300 | 已关闭 Milvus 连接
+2026-05-04 18:53:30 | ERROR    | vector_store_manager._initialize_vector_store:60 | VectorStore 初始化失败: Milvus 操作失败: <MilvusException: (code=2, message=Fail connecting to server on localhost:19530, illegal connection params or server unavailable)>
+2026-05-04 18:53:50 | INFO     | vector_embedding_service.__init__:46 | DashScope Embeddings 初始化完成 - 模型: text-embedding-v4, 维度: 1024, API Key: sk-12cec...5e0e
+2026-05-04 18:53:50 | INFO     | milvus_client.connect:77 | 正在连接到 Milvus: localhost:19530
+2026-05-04 18:54:00 | ERROR    | milvus_client.connect:131 | Milvus 操作失败: <MilvusException: (code=2, message=Fail connecting to server on localhost:19530, illegal connection params or server unavailable)>
+2026-05-04 18:54:00 | INFO     | milvus_client.close:300 | 已关闭 Milvus 连接
+2026-05-04 18:54:00 | ERROR    | vector_store_manager._initialize_vector_store:60 | VectorStore 初始化失败: Milvus 操作失败: <MilvusException: (code=2, message=Fail connecting to server on localhost:19530, illegal connection params or server unavailable)>
