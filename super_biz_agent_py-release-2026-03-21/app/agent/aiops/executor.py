@@ -4,14 +4,12 @@ Executor 节点：执行单个步骤
 """
 
 from typing import Dict, Any
-from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
-from langchain_qwq import ChatQwen
+from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.prebuilt import ToolNode
 from loguru import logger
 
-from app.config import config
-from app.tools import get_current_time, retrieve_knowledge
-from app.agent.mcp_client import get_mcp_client_with_retry
+from app.core.llm_factory import llm_factory
+from app.tools import get_all_tools
 from .state import PlanExecuteState
 
 
@@ -35,26 +33,11 @@ async def executor(state: PlanExecuteState) -> Dict[str, Any]:
     logger.info(f"当前任务: {task}")
 
     try:
-        # 获取本地工具
-        local_tools = [
-            get_current_time,
-            retrieve_knowledge
-        ]
-
-        # 获取 MCP 工具
-        mcp_client = await get_mcp_client_with_retry()
-        mcp_tools = await mcp_client.get_tools()
-        logger.info(f"可用工具数量: 本地 {len(local_tools)} + MCP {len(mcp_tools)}")
-
-        # 合并所有工具
-        all_tools = local_tools + mcp_tools
+        # 获取所有可用工具（本地 + MCP）
+        all_tools = await get_all_tools()
 
         # 创建 LLM（绑定工具）
-        llm = ChatQwen(
-            model=config.rag_model,
-            api_key=config.dashscope_api_key,
-            temperature=0
-        )
+        llm = llm_factory.create_chat_model(temperature=0)
         # 读取你写的工具注释
         # 把注释转成模型能看懂的格式（JSON 结构）
         # 塞进提示词里发给 AI

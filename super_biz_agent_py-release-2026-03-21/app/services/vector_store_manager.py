@@ -12,7 +12,7 @@ from app.services.vector_embedding_service import vector_embedding_service
 
 
 # 统一使用 biz collection 所有业务数据都存在 Milvus 的 biz 这个表 / 集合里 相当于 MySQL 的 table name
-COLLECTION_NAME = "biz"
+COLLECTION_NAME = config.milvus_collection_name
 
 
 class VectorStoreManager:

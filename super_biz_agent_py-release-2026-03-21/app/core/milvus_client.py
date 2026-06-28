@@ -45,7 +45,7 @@ class MilvusClientManager:
     """Milvus 客户端管理器"""
 
     # 常量定义
-    COLLECTION_NAME: str = "biz"
+    COLLECTION_NAME: str = config.milvus_collection_name
     VECTOR_DIM: int = 1024  # 统一使用 1024 维
     ID_MAX_LENGTH: int = 100
     CONTENT_MAX_LENGTH: int = 8000

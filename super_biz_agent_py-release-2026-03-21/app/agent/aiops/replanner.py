@@ -9,11 +9,10 @@ from typing import Dict, Any, List
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_qwq import ChatQwen
 from loguru import logger
-from pydantic import BaseModel, Field  # BaseModel 类  ===>  必须输出 JSON，必须包含这些字段，不能乱说话。
+from pydantic import BaseModel, Field
 
-from app.agent.mcp_client import get_mcp_client_with_retry
-from app.config import config
-from app.tools import get_current_time, retrieve_knowledge
+from app.core.llm_factory import llm_factory
+from app.tools import get_all_tools
 from .state import PlanExecuteState
 from .utils import format_tools_description
 
@@ -131,41 +130,19 @@ async def replanner(state: PlanExecuteState) -> Dict[str, Any]:
     MAX_STEPS = 8
     if len(past_steps) >= MAX_STEPS:
         logger.warning(f"已执行 {len(past_steps)} 个步骤，超过最大限制 {MAX_STEPS}，强制生成最终响应")
-        llm = ChatQwen(
-            model=config.rag_model,
-            api_key=config.dashscope_api_key,
-            temperature=0
-        )
+        llm = llm_factory.create_chat_model(temperature=0)
         return await _generate_response(state, llm)
 
     # 获取可用工具列表
     try:
-        # 获取本地工具
-        local_tools = [
-            get_current_time,
-            retrieve_knowledge
-        ]
-
-        # 获取 MCP 工具
-        mcp_client = await get_mcp_client_with_retry()
-        mcp_tools = await mcp_client.get_tools()
-
-        # 合并所有工具
-        all_tools = local_tools + mcp_tools
-        logger.info(f"可用工具数量: 本地 {len(local_tools)} + MCP {len(mcp_tools)}")
-
-        # 格式化工具描述
+        all_tools = await get_all_tools()
         tools_description = format_tools_description(all_tools)
     except Exception as e:
         logger.warning(f"获取工具列表失败: {e}")
         tools_description = "无法获取工具列表"
 
     # 创建 LLM
-    llm = ChatQwen(
-        model=config.rag_model,
-        api_key=config.dashscope_api_key,
-        temperature=0
-    )
+    llm = llm_factory.create_chat_model(temperature=0)
 
     # 格式化已执行的步骤
     steps_summary = "\n".join([

@@ -1,52 +1,38 @@
 """LLM 工厂类
 
-使用 LangChain ChatOpenAI 通过 OpenAI 兼容模式调用阿里云 DashScope
-这种方式便于后续切换到其他支持 OpenAI API 的模型提供商
-
-支持的模型提供商（只需修改 base_url 和 api_key）：
-- 阿里云 DashScope: https://dashscope.aliyuncs.com/compatible-mode/v1
-- OpenAI: https://api.openai.com/v1
-- Azure OpenAI: https://{resource}.openai.azure.com
-- 其他兼容 OpenAI API 的服务
+使用 langchain_qwq 的 ChatQwen 原生集成调用阿里云 DashScope
 """
 
-from langchain_openai import ChatOpenAI
+from langchain_qwq import ChatQwen
 from app.config import config
-from loguru import logger
 
 
 class LLMFactory:
-    """LLM 工厂类 - 使用 OpenAI 兼容模式"""
-
-    # 阿里云 DashScope OpenAI 兼容模式 URL
-    DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    """LLM 工厂类 - 使用 ChatQwen 原生集成"""
 
     @staticmethod
     def create_chat_model(
         model: str | None = None,
         temperature: float = 0.7,
         streaming: bool = True,
-        base_url: str | None = None,
-        api_key: str | None = None,
-    ) -> ChatOpenAI:
-        model = model or config.dashscope_model
-        base_url = base_url or LLMFactory.DASHSCOPE_BASE_URL
-        api_key = api_key or config.dashscope_api_key
+    ) -> ChatQwen:
+        """创建 ChatQwen 实例
 
-        # 参考：https://help.aliyun.com/zh/model-studio/getting-started/models
-        extra_body = {}
-        extra_body["stream"] = streaming
+        Args:
+            model: 模型名称，默认使用 config.rag_model
+            temperature: 温度参数
+            streaming: 是否启用流式输出
 
-        llm = ChatOpenAI(
-            model=model,
+        Returns:
+            ChatQwen: LLM 实例
+        """
+        return ChatQwen(
+            model=model or config.rag_model,
+            api_key=config.dashscope_api_key,
             temperature=temperature,
             streaming=streaming,
-            base_url=base_url,
-            api_key=api_key,
-            extra_body=extra_body if extra_body else None,
         )
 
-        return llm
 
 # 全局 LLM 工厂实例
 llm_factory = LLMFactory()

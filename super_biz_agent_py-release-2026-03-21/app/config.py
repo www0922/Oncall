@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     milvus_host: str = "localhost"
     milvus_port: int = 19530
     milvus_timeout: int = 10000  # 毫秒
+    milvus_collection_name: str = "biz"
 
     # RAG 配置
     rag_top_k: int = 3
